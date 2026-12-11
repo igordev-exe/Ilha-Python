@@ -136,7 +136,45 @@ print(pares([3, 8, 5, 12, 7]))`,
     sol: r`def pares(numeros):
     return [n for n in numeros if n % 2 == 0]
 
-print(pares([3, 8, 5, 12, 7]))` }
+print(pares([3, 8, 5, 12, 7]))` },
+  m11l2: { h: 'A consulta que não aceita o 7', q: `<p>O programa deveria listar quem tirou 7 ou mais, em ordem alfabética: <code>[('Ana',), ('Caio',)]</code>. Mas o <code>execute</code> reclama do parâmetro.</p>`,
+    start: r`import sqlite3
+con = sqlite3.connect(":memory:")
+con.execute("CREATE TABLE alunos (nome TEXT, nota REAL)")
+con.executemany("INSERT INTO alunos VALUES (?, ?)", [("Ana", 9.0), ("Bia", 6.5), ("Caio", 7.5)])
+nomes = con.execute("SELECT nome FROM alunos WHERE nota >= ? ORDER BY nome", 7).fetchall()
+print(nomes)`,
+    tests: [{ out: "[('Ana',), ('Caio',)]", desc: "Imprime [('Ana',), ('Caio',)]" }],
+    dica: ['Os valores dos ? sempre vão numa sequência (tupla ou lista), mesmo que seja um só.', 'Uma tupla de um item precisa da vírgula: (7,)'],
+    sol: r`import sqlite3
+con = sqlite3.connect(":memory:")
+con.execute("CREATE TABLE alunos (nome TEXT, nota REAL)")
+con.executemany("INSERT INTO alunos VALUES (?, ?)", [("Ana", 9.0), ("Bia", 6.5), ("Caio", 7.5)])
+nomes = con.execute("SELECT nome FROM alunos WHERE nota >= ? ORDER BY nome", (7,)).fetchall()
+print(nomes)` },
+  m12l1: { h: 'O bug está no teste', q: `<p>Desta vez a função <code>media</code> está <b>certa</b>: quem está errado é um dos testes. Conserte o teste (sem apagá-lo) para o programa imprimir <code>tudo certo</code>.</p>`,
+    start: r`def media(notas):
+    return sum(notas) / len(notas)
+
+def testar_media():
+    assert media([8, 6]) == 7
+    assert media([2, 3]) == 2
+    assert media([10]) == 10
+
+testar_media()
+print("tudo certo")`,
+    tests: [{ out: 'tudo certo', desc: 'Os testes passam' }, { check: 'def media(notas):\n    return sum(notas) // len(notas)\ntry:\n    testar_media()\nexcept AssertionError:\n    pass\nelse:\n    raise AssertionError("o teste consertado precisa continuar pegando uma media que arredonda para baixo (//)")', desc: 'O teste continua útil (pega a divisão inteira)' }],
+    dica: ['Calcule na mão: qual é a média de 2 e 3?', 'Troque o valor esperado da linha errada para 2.5, sem apagar o assert.'],
+    sol: r`def media(notas):
+    return sum(notas) / len(notas)
+
+def testar_media():
+    assert media([8, 6]) == 7
+    assert media([2, 3]) == 2.5
+    assert media([10]) == 10
+
+testar_media()
+print("tudo certo")` }
 };
 const todas = (window.MUNDOS || []).flatMap(m => m.licoes);
 Object.entries(BUGS).forEach(([id, p]) => { const l = todas.find(x => x.id === id); if (l) l.passos.push(Object.assign({ t: 'bug' }, p)); });

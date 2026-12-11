@@ -17,7 +17,7 @@ import MODELOS from './modelos.js';
 
 // K: escala da ilha (1.25 = 25% maior que a versão original, para a mata respirar e caber o acampamento)
 const K = 1.25;
-const ESTACOES = [[-6.5, 6], [-1.6, 6.6], [3.6, 5.4], [6.6, 1.6], [2.4, 0.6], [-2.6, 1.2], [-6.6, -1.8], [-4, -5.8], [1, -4.6], [6.2, -6.2]].map(([x, z]) => [x * K, z * K]);
+const ESTACOES = [[-6.5, 6], [-1.6, 6.6], [3.6, 5.4], [6.6, 1.6], [2.4, 0.6], [-2.6, 1.2], [-6.6, -1.8], [-4, -5.8], [1, -4.6], [6.2, -6.2], [5.4, -2.2], [-2.2, -2.6]].map(([x, z]) => [x * K, z * K]);
 const ESPECIES = ['Tree_1_A', 'Tree_2_A', 'Tree_3_A', 'Tree_4_A', 'Tree_1_B', 'Tree_2_C', 'Tree_3_B', 'Tree_4_B', 'Tree_1_C', 'Tree_3_A'];
 const VISTO = 'trilha-floresta-vista', TOPO = 0.5, FUNDO = -2.2, LAGO = [-1.2 * K, -8.2 * K, 2.3 * 1.15, 1.45 * 1.15];
 const MEIA = 17 * K; // meia largura do terreno
@@ -261,7 +261,8 @@ function montar(el, dados, op) {
   // trilha de terra batida
   const est = ESTACOES.map(([x, z]) => new THREE.Vector3(x, 0, z));
   const ponta = (a, b) => { const d = a.clone().sub(b).normalize(); const p = a.clone(); for (let i = 0; i < 80 && raioN(p.x, p.z) < 0.84; i++) p.addScaledVector(d, 0.1); return p; };
-  const curva = new THREE.CatmullRomCurve3([ponta(est[0], est[1]), ...est, ponta(est[9], est[8])], false, 'catmullrom', 0.5);
+  // a trilha sai da praia, passa pelas estações na ordem e termina na última (mundos 11 e 12 ficam no miolo da ilha)
+  const curva = new THREE.CatmullRomCurve3([ponta(est[0], est[1]), ...est], false, 'catmullrom', 0.5);
   const amostras = curva.getSpacedPoints(400), pos = [], idx = [];
   amostras.forEach((p, i) => {
     const t = curva.getTangentAt(i / 400), n = new THREE.Vector3(-t.z, 0, t.x).normalize().multiplyScalar(0.62);

@@ -17,6 +17,11 @@ site/
   conteudo1.js   mundos 1–3  (window.MUNDOS)
   conteudo2.js   mundos 4–7
   conteudo3.js   mundos 8–10 + window.EXEMPLOS (playground)
+  conteudo4.js   mundos 11 (Dados com SQL, sqlite3) e 12 (Testes automatizados: assert, unittest, TDD). Desafios de teste usam
+                 "mutantes": checks que trocam a função certa por uma com bug e exigem que os testes do aluno falhem (MUTANTE,
+                 MUTANTE_SUITE). O worker baixa sozinho pacotes que o código importa (loadPackagesFromImports), como o sqlite3.
+                 A ilha tem 12 estações (ESTACOES em floresta.js; 11 e 12 no miolo, a trilha termina na última).
+                 Distintivos d13-dados e d14-testes foram desenhados por código (ver LOG, Turno 13), não vêm da prancha.
   bugs.js        passos "Caça ao bug" (t: 'bug'), um por mundo, empurrados no FIM de uma lição (não muda as chaves licao:i antigas).
                  São desafios cujo `start` tem exatamente um bug; carregar entre conteudo3.js e app.js. Antes de publicar um bug novo,
                  confira que o `start` FALHA e o `sol` PASSA nos testes (rode o harness.py com py).
@@ -145,6 +150,8 @@ da nota no playground. Os comentários do código das notas não podem entregar 
   (até 400 passos; v = variáveis visíveis em repr curto; s = quanto da saída já tinha saído). raioX() em app.js mostra a linha
   (classe linha-rx no CodeMirror), a tabela de variáveis (as que mudaram ficam douradas) e a saída até aquele passo. Existe no
   Playground e em todo desafio/caça ao bug.
+- O código do aluno roda como módulo __main__ de verdade (_como_main no harness.py) e com sys.argv fixo, para unittest.main()
+  funcionar.
 - Cada teste do corretor roda numa pasta temporária própria (tempfile.mkdtemp + chdir), então arquivos não vazam entre testes.
 - SFX(nome) em app.js: sons sintetizados com Web Audio (acerto, erro, nota, carimbo, licao, nivel, clique), nenhum arquivo.
   Mudo único em localStorage 'trilha-som', com botão de alto-falante no cabeçalho (vale também para o som ambiente da ilha).

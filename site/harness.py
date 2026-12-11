@@ -1,4 +1,4 @@
-import sys, io, os, json, ast, math, re, tempfile, traceback, contextlib, builtins
+import sys, io, os, json, ast, math, re, types, tempfile, traceback, contextlib, builtins
 
 DICAS = {
     'NameError': 'Você usou um nome que o Python não conhece. Confira a grafia (maiúsculas contam!) e se a variável foi criada antes de ser usada.',
@@ -21,6 +21,21 @@ DICAS = {
 }
 ARQ = '<seu código>'
 LIM = 20000
+
+
+@contextlib.contextmanager
+def _como_main(g):
+    """Roda o código como o módulo __main__ de verdade (unittest.main(), dataclasses e pickle procuram nomes lá)."""
+    mod = types.ModuleType('__main__')
+    mod.__dict__.update(g)
+    antigo, argv = sys.modules.get('__main__'), sys.argv
+    sys.modules['__main__'] = mod
+    sys.argv = ['seu_codigo.py']  # unittest.main() lê os argumentos daqui
+    try:
+        yield mod.__dict__
+    finally:
+        sys.modules['__main__'] = antigo
+        sys.argv = argv
 
 
 def _dica(nome, msg):
@@ -96,9 +111,8 @@ def _exec(code, stdin, eco):
             out.write(v + '\n')
         return v
 
-    g = {'__name__': '__main__', '__builtins__': builtins, 'input': _input}
     err = None
-    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+    with _como_main({'__builtins__': builtins, 'input': _input}) as g, contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
         try:
             exec(compile(code, ARQ, 'exec'), g)
         except SystemExit:
@@ -192,8 +206,9 @@ def _tracar(code, stdin):
         out.write(v + '\n')
         return v
 
-    g = {'__name__': '__main__', '__builtins__': builtins, 'input': _input}
     passos, info = [], {'cortado': False}
+    main = _como_main({'__builtins__': builtins, 'input': _input})
+    g = main.__enter__()
 
     def _vars(fr):
         d = g if fr.f_code.co_name == '<module>' else fr.f_locals
@@ -236,6 +251,7 @@ def _tracar(code, stdin):
             err = _fmt(e)
         finally:
             sys.settrace(None)
+            main.__exit__(None, None, None)
     s = out.getvalue()[:LIM]
     passos.append({'l': None, 'f': '<module>', 'v': {k: _rep(v) for k, v in list(g.items()) if not k.startswith('__') and k != 'input' and type(v).__name__ != 'module'}, 's': len(s), 'd': 0, 'fim': True})
     return {'passos': passos, 'saida': s, 'erro': err, 'cortado': info['cortado']}

@@ -201,3 +201,12 @@ Durante esta sessão, o site **Trilha Python** passou por 4 blocos de melhorias 
 - Festa na ilha ao concluir um mundo (faíscas na estação e a jiboia segue para o próximo trecho).
 - Instalação como app (manifest + service worker rede-primeiro, só em https) e cartão de compartilhamento (og:image).
 - Créditos numa linha pequena no rodapé; arquivos sem uso movidos para fontes-arte/sem-uso/ (site de 11 MB para 9,1 MB).
+
+### Turno 13 — Mundos 11 e 12 (Claude)
+- Mundo 11, Dados com SQL (sqlite3): tabelas e SELECT, WHERE/ORDER BY com ? (e teste anti SQL injection), COUNT/SUM/AVG/GROUP BY, chefão do caderno de gastos no banco.
+- Mundo 12, Testes automatizados: assert, unittest (TestCase, assertEqual, assertRaises), TDD, chefão de senha forte com testes. Os desafios soltam "mutantes" contra os testes do aluno.
+- 2 novos passos Caça ao bug (parâmetro do execute sem tupla; teste com valor esperado errado).
+- Ilha com 12 estações; distintivos novos d13-dados e d14-testes desenhados com Pillow no estilo bordado.
+- Corretor: código roda como __main__ de verdade e com sys.argv fixo (unittest.main() funciona); worker baixa pacotes importados (sqlite3).
+- Todos os 156 passos com código conferidos no corretor (exemplos rodam, "preveja" bate, solução passa, código inicial falha).
+

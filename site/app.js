@@ -176,8 +176,8 @@ function seloSVG(topo, nome, cor) {
   return `<svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="none" stroke="${cor}" stroke-width="4"/><circle cx="60" cy="60" r="47" fill="none" stroke="${cor}" stroke-width="2" stroke-dasharray="3 4"/><path d="M30 70c8-14 18 4 28-6s18-10 30-2" fill="none" stroke="${cor}" stroke-width="6" stroke-linecap="round"/><text x="60" y="44" text-anchor="middle" font-family="Fraunces,serif" font-weight="600" font-size="15" fill="${cor}">${esc(topo)}</text><text x="60" y="92" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="${n.length > 14 ? 9.5 : 11}" fill="${cor}">${n}</text></svg>`;
 }
 // distintivos ilustrados (recortados de fontes-arte/distintivos.jpg com ferramentas/recortar-adesivos.py), um por mundo
-const DISTINTIVOS = ['d01-python', 'd02-trilha', 'd03-bussola', 'd04-caderno', 'd05-mochila', 'd06-chave', 'd07-lampiao', 'd08-lupa', 'd09-chapeu', 'd10-montanha'];
-const FORMA_D = ['circ', 'quad', 'hex', 'esc', 'circ', 'esc', 'esc', 'los', 'hex', 'circ'];
+const DISTINTIVOS = ['d01-python', 'd02-trilha', 'd03-bussola', 'd04-caderno', 'd05-mochila', 'd06-chave', 'd07-lampiao', 'd08-lupa', 'd09-chapeu', 'd10-montanha', 'd13-dados', 'd14-testes'];
+const FORMA_D = ['circ', 'quad', 'hex', 'esc', 'circ', 'esc', 'esc', 'los', 'hex', 'circ', 'circ', 'esc'];
 const MEDALHA_IMG = { notas4: 'd11-binoculo', notas8: 'd12-fogueira' };
 function patchForma(f, fill, stroke, dash) {
   const ds = dash ? ` stroke-dasharray="${dash}"` : '';
@@ -226,8 +226,8 @@ function iniciarPy() {
   if (PY.w) return;
   const src = `import { loadPyodide } from ${JSON.stringify(PYO + 'pyodide.mjs')};
 let rodar=null;
-const pronto=loadPyodide({indexURL:${JSON.stringify(PYO)}}).then(py=>{py.runPython(${JSON.stringify(window.HARNESS || '')});rodar=py.globals.get('rodar');postMessage({tipo:'pronto'});}).catch(e=>postMessage({tipo:'falha',erro:String(e&&e.message||e)}));
-self.onmessage=async ev=>{await pronto;const {id,job}=ev.data;if(!rodar){postMessage({tipo:'res',id,r:{erro:{tipo:'Python indisponível',msg:'O Python não carregou.'}}});return;}
+const pronto=loadPyodide({indexURL:${JSON.stringify(PYO)}}).then(py=>{py.runPython(${JSON.stringify(window.HARNESS || '')});rodar=py.globals.get('rodar');postMessage({tipo:'pronto'});return py;}).catch(e=>postMessage({tipo:'falha',erro:String(e&&e.message||e)}));
+self.onmessage=async ev=>{const py=await pronto;const {id,job}=ev.data;try{if(py&&job.code&&/^\\s*(import|from)\\s/m.test(job.code))await py.loadPackagesFromImports(job.code);}catch(e){}if(!rodar){postMessage({tipo:'res',id,r:{erro:{tipo:'Python indisponível',msg:'O Python não carregou.'}}});return;}
 try{postMessage({tipo:'res',id,r:JSON.parse(rodar(JSON.stringify(job)))});}catch(e){postMessage({tipo:'res',id,r:{erro:{tipo:'Erro interno',msg:String(e&&e.message||e)}}});}};`;
   try {
     PY.w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })), { type: 'module' });
@@ -375,7 +375,7 @@ function vMapa(app) {
     <div class="mapa3d" id="mapa3d" role="img" aria-label="Ilha da trilha no mar, com ${MUNDOS.length} estações e ${pctIlha}% explorada"></div>
     <div class="ih-txt">
       <h1>${nLic ? 'Sua expedição está avançando' : 'Uma ilha inteira para explorar com Python'}</h1>
-      <p class="sub">${nLic ? `${pctIlha}% da ilha desbravada · ${nNotas}/${NOTAS_CAMPO.length} notas no diário. ${st.feito ? 'Hoje já está contando.' : 'Uma lição hoje mantém a sequência viva.'}` : `Cada lição desbrava a névoa e acende seu acampamento na ilha. ${MUNDOS.length} mundos, do primeiro <code>print</code> até objetos, com Python de verdade no navegador.`}</p>
+      <p class="sub">${nLic ? `${pctIlha}% da ilha desbravada · ${nNotas}/${NOTAS_CAMPO.length} notas no diário. ${st.feito ? 'Hoje já está contando.' : 'Uma lição hoje mantém a sequência viva.'}` : `Cada lição desbrava a névoa e acende seu acampamento na ilha. ${MUNDOS.length} mundos, do primeiro <code>print</code> até bancos de dados e testes, com Python de verdade no navegador.`}</p>
       <div class="hero-cta"><img src="img/jiboia-explicando.webp" alt=""><small>${prox ? 'Próxima expedição · ' + esc(MUNDOS[prox.mundo].nome) : 'Ilha desbravada'}</small><b>${prox ? esc(prox.titulo) : 'Você explorou todos os mundos!'}</b>
         ${prox ? `<a class="btn pri" href="#licao-${prox.id}">${nLic ? 'Continuar' : 'Começar'} · ${prox.min || 8} min</a>` : '<a class="btn pri" href="#conquistas">Abrir Diário</a>'}</div>
       <div class="ih-sel" id="ihSel"></div>
