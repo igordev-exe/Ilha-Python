@@ -47,7 +47,7 @@ site/
                  Fontes em ../fontes-3d/; para trocar modelos, ponha os .gltf/.bin lá e rode `node empacotar-modelos.js`
   img/           jiboia-*.webp (poses do mascote, fundo removido), jiboia-exploradora.webp (cabeçalho do Diário), rosto-*.webp (expressões),
                  compartilhar.jpg (cartão 1200x630 do og:image), icone-192/512.png (ícones do app, feitos do rosto-feliz)
-                 Ao publicar num domínio, troque og:image em index.html pela URL absoluta (WhatsApp/Discord não leem caminho relativo).
+                 og:image e og:url em index.html usam o endereço do GitHub Pages (https://igordev-exe.github.io/Ilha-Python/); se o endereço mudar, troque os dois.
   img/distintivos/ d01..d10 = distintivo de cada mundo (ordem dos mundos, lista DISTINTIVOS em app.js); d11 binóculo e d12 fogueira
                  são as medalhas Naturalista e Cartógrafa (MEDALHA_IMG)
   img/colagem/   adesivos do Diário (washi, tachinha, selo, samambaia, folha, lacre, papel rasgado, setas de folha...)
